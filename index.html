@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWIFT Serial pacs.008 Quiz 🏦</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Righteous&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #eef0f5;
+  --surface: #f8f9fc;
+  --card: #ffffff;
+  --border: #dde1ea;
+  --text: #1e2535;
+  --muted: #7a85a0;
+  --b1: #e0394a;  --b1-bg: rgba(224,57,74,0.09);   --b1-bd: rgba(224,57,74,0.35);
+  --b2: #2b72d8;  --b2-bg: rgba(43,114,216,0.09);  --b2-bd: rgba(43,114,216,0.35);
+  --b3: #c47d0a;  --b3-bg: rgba(196,125,10,0.09);  --b3-bd: rgba(196,125,10,0.35);
+  --b4: #0e9e6e;  --b4-bg: rgba(14,158,110,0.09);  --b4-bd: rgba(14,158,110,0.35);
+  --b5: #8040c8;  --b5-bg: rgba(128,64,200,0.09);  --b5-bd: rgba(128,64,200,0.35);
+  --em: #8494b0;  --em-bg: rgba(132,148,176,0.1);  --em-bd: rgba(132,148,176,0.4);
+  --ok: #0e9e6e;
+  --err: #e0394a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding: 28px 16px 60px;
+  background-image:
+    radial-gradient(ellipse at 10% 20%, rgba(224,57,74,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(14,158,110,0.05) 0%, transparent 50%);
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
+  background-size: 30px 30px;
+  pointer-events: none; z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; }
+
+/* ── Header ── */
+.header { text-align: center; margin-bottom: 28px; animation: fadeUp .5s ease; }
+.logo {
+  font-family: 'Righteous', sans-serif;
+  font-size: clamp(28px,5.5vw,50px);
+  letter-spacing: -1px; line-height: 1;
+  background: linear-gradient(130deg, #e0394a 0%, #c47d0a 50%, #0e9e6e 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 6px;
+}
+.tagline {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 3px;
+}
+.back-link {
+  display: inline-block; margin-bottom: 16px;
+  font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted);
+  text-decoration: none; padding: 5px 12px; border: 1px solid var(--border);
+  border-radius: 20px; transition: all .2s;
+}
+.back-link:hover { color: var(--text); border-color: rgba(0,0,0,0.2); }
+
+/* ── Progress ── */
+.progress-strip { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; animation: fadeUp .5s ease .05s both; }
+.prog-dot { width: 10px; height: 10px; border-radius: 50%; background: #ccd1dd; transition: all .35s ease; }
+.prog-dot.active { background: #e0394a; box-shadow: 0 0 8px rgba(224,57,74,0.4); transform: scale(1.4); }
+.prog-dot.done   { background: var(--ok); box-shadow: 0 0 6px rgba(14,158,110,0.35); }
+.prog-lbl { font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); margin-left:4px; }
+
+.score-strip { text-align: right; font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 18px; animation: fadeUp .5s ease .08s both; }
+.score-strip em { color: var(--ok); font-style: normal; font-weight: 700; }
+
+/* ── Flow Diagram ── */
+.flow {
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 36px 16px 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; margin-bottom: 20px; position: relative;
+  animation: fadeUp .5s ease .1s both; gap: 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.flow::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent); }
+.flow-bank { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+.flow-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; border: 2px solid; transition: all .4s ease; }
+.flow-name { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; }
+.flow-conn { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 30px; position: relative; padding-top: 22px; }
+.flow-line { width: 100%; height: 2px; border-radius: 2px; background: #d0d5e2; transition: all .4s ease; position: relative; }
+.flow-line::after { content: '▶'; position: absolute; right: -7px; top: -9px; font-size: 10px; color: #b0b8cc; }
+.flow-line.hop-active { background: linear-gradient(90deg, var(--b1), var(--b3)); box-shadow: 0 0 8px rgba(224,57,74,0.35); }
+.flow-line.hop-done { background: var(--ok); }
+.flow-conn-lbl { font-size: 9px; color: var(--muted); font-family: 'Space Mono', monospace; margin-top: 5px; white-space: nowrap; }
+
+/* ── Message Card ── */
+.msg-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 18px; animation: fadeUp .5s ease .15s both; box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+.msg-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.msg-route { font-size: 18px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.msg-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.msg-badge { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 8px; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
+.badge-serial { color: #e0394a; border-color: rgba(224,57,74,0.35); background: rgba(224,57,74,0.09); }
+.note-bar { padding: 10px 22px; background: rgba(196,125,10,0.07); border-bottom: 1px solid var(--border); font-size: 12px; color: #c47d0a; display: flex; gap: 8px; align-items: center; }
+.sec-bar { padding: 10px 22px; background: rgba(0,0,0,0.025); border-bottom: 1px solid var(--border); font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+
+/* ── Fields ── */
+.fields { padding: 10px; }
+.frow { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; margin-bottom: 2px; transition: background .2s; }
+.frow:hover { background: rgba(0,0,0,0.02); }
+.frow.pre { opacity: .45; }
+.fname { font-family: 'Space Mono', monospace; font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.fbox { height: 40px; border: 2px dashed #ccd1dd; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: all .22s ease; user-select: none; font-family: 'Space Mono', monospace; font-size: 11.5px; font-weight: 700; color: var(--muted); position: relative; overflow: hidden; }
+.fbox.pre-box { border-style: solid; border-color: rgba(0,0,0,0.08); cursor: default; background: rgba(0,0,0,0.025); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; }
+.fbox:not(.pre-box):not(.ok):not(.err):hover { border-color: rgba(0,0,0,0.25); background: rgba(0,0,0,0.03); }
+.fbox.ready { border-color: rgba(0,0,0,0.3); border-style: solid; background: rgba(0,0,0,0.03); transform: scale(1.02); }
+.fbox.ok  { border-style:solid; border-color: var(--ok) !important; background: rgba(14,158,110,0.1) !important; color: var(--ok) !important; cursor: default; }
+.fbox.err { border-style:solid; border-color: var(--err) !important; background: rgba(224,57,74,0.1) !important; color: var(--err) !important; cursor: default; animation: shake .4s ease; }
+.fB1  { border-style:solid; border-color: var(--b1-bd) !important; background: var(--b1-bg) !important; color: var(--b1) !important; }
+.fB2  { border-style:solid; border-color: var(--b2-bd) !important; background: var(--b2-bg) !important; color: var(--b2) !important; }
+.fB3  { border-style:solid; border-color: var(--b3-bd) !important; background: var(--b3-bg) !important; color: var(--b3) !important; }
+.fB4  { border-style:solid; border-color: var(--b4-bd) !important; background: var(--b4-bg) !important; color: var(--b4) !important; }
+.fB5  { border-style:solid; border-color: var(--b5-bd) !important; background: var(--b5-bg) !important; color: var(--b5) !important; }
+.fEM  { border-style:solid; border-color: var(--em-bd) !important; background: var(--em-bg) !important; color: var(--em)  !important; }
+.hint-i { font-size: 9px; opacity: .4; pointer-events: none; }
+.fbox-clear { display: none; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.12); color: inherit; font-size: 11px; line-height: 1; cursor: pointer; border: none; padding: 0; flex-shrink: 0; font-family: monospace; font-weight: 700; transition: background .15s; }
+.fbox-clear:hover { background: rgba(0,0,0,0.22); }
+.fbox.has-val .fbox-clear { display: flex; }
+
+/* ── Chip Palette ── */
+.palette { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; animation: fadeUp .5s ease .2s both; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+.pal-lbl { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { padding: 10px 20px; border-radius: 50px; border: 2px solid; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s ease; user-select: none; letter-spacing: .5px; }
+.chip:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.chip.sel { transform: translateY(-3px) scale(1.07); }
+.cB1 { color:var(--b1); border-color:var(--b1-bd); background:var(--b1-bg); }
+.cB1.sel { box-shadow: 0 0 0 3px rgba(224,57,74,.35), 0 6px 20px rgba(224,57,74,.2); }
+.cB2 { color:var(--b2); border-color:var(--b2-bd); background:var(--b2-bg); }
+.cB2.sel { box-shadow: 0 0 0 3px rgba(43,114,216,.35), 0 6px 20px rgba(43,114,216,.2); }
+.cB3 { color:var(--b3); border-color:var(--b3-bd); background:var(--b3-bg); }
+.cB3.sel { box-shadow: 0 0 0 3px rgba(196,125,10,.35), 0 6px 20px rgba(196,125,10,.2); }
+.cB4 { color:var(--b4); border-color:var(--b4-bd); background:var(--b4-bg); }
+.cB4.sel { box-shadow: 0 0 0 3px rgba(14,158,110,.35), 0 6px 20px rgba(14,158,110,.2); }
+.cB5 { color:var(--b5); border-color:var(--b5-bd); background:var(--b5-bg); }
+.cB5.sel { box-shadow: 0 0 0 3px rgba(128,64,200,.35), 0 6px 20px rgba(128,64,200,.2); }
+.cEM { color:var(--em); border-color:var(--em-bd); background:var(--em-bg); }
+.cEM.sel { box-shadow: 0 0 0 3px rgba(132,148,176,.3), 0 6px 20px rgba(0,0,0,.15); }
+
+/* ── Buttons ── */
+.btn-row { display:flex; gap:10px; animation: fadeUp .5s ease .25s both; }
+.btn { flex:1; padding: 14px 20px; border-radius: 12px; border: 2px solid; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .22s ease; letter-spacing: .2px; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn-rst { flex: 0 0 auto; padding: 14px 16px; background:transparent; color:var(--muted); border-color:var(--border); }
+.btn-rst:hover:not(:disabled) { color:var(--text); border-color: rgba(0,0,0,0.2); background: rgba(0,0,0,0.04); }
+.btn-chk { background:rgba(224,57,74,.1); color:var(--b1); border-color:var(--b1-bd); }
+.btn-chk:hover:not(:disabled) { background:rgba(224,57,74,.18); box-shadow:0 4px 16px rgba(224,57,74,.18); }
+.btn-nxt { background:rgba(14,158,110,.1); color:var(--ok); border-color:rgba(14,158,110,.4); }
+.btn-nxt:hover:not(:disabled) { background:rgba(14,158,110,.18); box-shadow:0 4px 16px rgba(14,158,110,.18); }
+
+/* ── Explanation Panel ── */
+.expl { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 14px; display: none; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+.expl.vis { display:block; animation: fadeUp .35s ease; }
+.expl-ttl { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px; }
+.expl-item { display:flex; gap:10px; align-items:flex-start; font-size:13px; margin-bottom:10px; line-height:1.4; }
+.expl-status { font-size:15px; flex-shrink:0; margin-top:1px; }
+.expl-fname { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:2px; }
+.expl-body { color:var(--text); }
+.expl-body small { color:var(--muted); display:block; margin-top:2px; font-size:11.5px; }
+
+/* ── Score Screen ── */
+.score-screen { display: none; text-align: center; padding: 48px 20px 40px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+.score-screen.vis { display:block; animation: popIn .5s cubic-bezier(.34,1.56,.64,1); }
+.sc-emoji { font-size: 72px; margin-bottom: 14px; }
+.sc-num { font-family: 'Righteous', sans-serif; font-size: 68px; line-height: 1; background: linear-gradient(135deg, #e0394a, #0e9e6e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.sc-of { font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); margin:4px 0 0; text-transform:uppercase; letter-spacing:2px; }
+.sc-msg { font-size:22px; font-weight:700; margin: 22px 0 6px; }
+.sc-sub { color:var(--muted); font-size:14px; margin-bottom:28px; }
+.round-badges { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:32px; }
+.rbadge { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; text-align: center; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.rbadge-lbl { font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.rbadge-score { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; color:var(--ok); margin:4px 0 2px; }
+.btn-play-again { background: linear-gradient(130deg, #e0394a, #0e9e6e); color: #fff; border: none; padding: 15px 48px; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .25s; box-shadow: 0 4px 16px rgba(224,57,74,0.25); }
+.btn-play-again:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(224,57,74,0.3); }
+
+/* ── Drag & Drop ── */
+.chip[draggable] { cursor: grab; }
+.chip[draggable]:active { cursor: grabbing; }
+.chip.dragging { opacity: 0.4; transform: scale(0.95); }
+.fbox.drag-over { border-style: solid !important; border-color: #e0394a !important; background: rgba(224,57,74,0.07) !important; transform: scale(1.04); box-shadow: 0 0 0 3px rgba(224,57,74,0.18); }
+#dragGhost { position: fixed; pointer-events: none; z-index: 9999; opacity: 0.88; transform: translate(-50%, -50%) rotate(-4deg) scale(1.08); transition: none; display: none; }
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes popIn { from { opacity:0; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+@media(max-width:580px) { .frow{grid-template-columns:1fr;gap:3px} .flow-icon{width:36px;height:36px;font-size:9px} .msg-head{flex-direction:column} .btn-row{flex-wrap:wrap} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="text-align:center;margin-bottom:8px">
+    <a class="back-link" href="index.html">← Back to Cover Payment Quiz</a>
+  </div>
+  <div class="header">
+    <div class="logo">SWIFT Serial Quiz 🏦</div>
+    <div class="tagline">Serial pacs.008 Hop-by-Hop Challenge</div>
+  </div>
+  <div class="progress-strip" id="progressStrip"></div>
+  <div class="score-strip" id="scoreStrip">Score: <em id="scoreLive">0</em> / <em id="totalLive">0</em></div>
+  <div id="quizArea"></div>
+  <div class="score-screen" id="scoreScreen">
+    <div class="sc-emoji" id="scEmoji">🎉</div>
+    <div class="sc-num" id="scNum">0/0</div>
+    <div class="sc-of">correct answers</div>
+    <div class="sc-msg" id="scMsg"></div>
+    <div class="sc-sub" id="scSub"></div>
+    <div class="round-badges" id="roundBadges"></div>
+    <button class="btn-play-again" onclick="restart()">🔄 Play Again</button>
+  </div>
+</div>
+<div id="dragGhost"></div>
+
+<script>
+/* ═══════════════════════════ DATA ═══════════════════════════ */
+const BANKS = {
+  B1:    { label:'Bank 1',     col:'#e0394a', bg:'rgba(224,57,74,0.09)',   bd:'rgba(224,57,74,0.35)',  cls:'fB1 cB1' },
+  B2:    { label:'Bank 2',     col:'#2b72d8', bg:'rgba(43,114,216,0.09)',  bd:'rgba(43,114,216,0.35)', cls:'fB2 cB2' },
+  B3:    { label:'Bank 3',     col:'#c47d0a', bg:'rgba(196,125,10,0.09)',  bd:'rgba(196,125,10,0.35)', cls:'fB3 cB3' },
+  B4:    { label:'Bank 4',     col:'#0e9e6e', bg:'rgba(14,158,110,0.09)',  bd:'rgba(14,158,110,0.35)', cls:'fB4 cB4' },
+  B5:    { label:'Bank 5',     col:'#8040c8', bg:'rgba(128,64,200,0.09)',  bd:'rgba(128,64,200,0.35)', cls:'fB5 cB5' },
+  EMPTY: { label:'None / N/A', col:'#8494b0', bg:'rgba(132,148,176,0.1)', bd:'rgba(132,148,176,0.4)', cls:'fEM cEM' }
+};
+
+// Serial pacs.008: the message itself hops B1→B2→B3→B4→B5
+// Key insight: Prev Instructing Agents accumulate, Intermediary Agents shrink
+const ROUNDS = [
+  {
+    id:1, from:1, to:2,
+    desc:'1st serial hop — Bank 1 sends pacs.008 to Bank 2. No history yet, but look ahead at those Intermediary Agents!',
+    note:'💡 In serial, the same pacs.008 travels hop by hop. Each bank updates the routing fields before forwarding.',
+    fields:[
+      { lbl:'Ultimate Debtor',              ans:null,    pre:'👤 Ultimate Debtor',   hint:'Pre-filled — stays the same across ALL hops' },
+      { lbl:'Initiating Party',             ans:null,    pre:'🏢 Initiating Party',  hint:'Pre-filled — never changes' },
+      { lbl:'Debtor',                       ans:null,    pre:'🏭 Debtor',            hint:'Pre-filled — never changes' },
+      { lbl:'Debtor Agent',                 ans:'B1',    hint:'Always Bank 1 — the bank holding the debtor\'s account. Never changes in serial.' },
+      { lbl:'Previous Instructing Agent 1', ans:'EMPTY', hint:'First hop ever — no previous instructors yet!' },
+      { lbl:'Previous Instructing Agent 2', ans:'EMPTY', hint:'Still the very first hop' },
+      { lbl:'Previous Instructing Agent 3', ans:'EMPTY', hint:'Still the very first hop' },
+      { lbl:'Instructing Agent',            ans:'B1',    hint:'Who is sending RIGHT NOW?' },
+      { lbl:'Instructed Agent',             ans:'B2',    hint:'Who is receiving RIGHT NOW?' },
+      { lbl:'Intermediary Agent 1',         ans:'B3',    hint:'Banks still AHEAD in the chain. B3 is next after B2.' },
+      { lbl:'Intermediary Agent 2',         ans:'B4',    hint:'B4 is further ahead — listed as a future intermediary.' },
+      { lbl:'Creditor Agent',               ans:'B5',    hint:'Always Bank 5 — the final destination bank. Constant!' },
+      { lbl:'Creditor',                     ans:null,    pre:'🏭 Creditor',          hint:'Pre-filled — never changes' },
+      { lbl:'Ultimate Creditor',            ans:null,    pre:'👤 Ultimate Creditor', hint:'Pre-filled — never changes' },
+    ]
+  },
+  {
+    id:2, from:2, to:3,
+    desc:'2nd serial hop — Bank 2 forwards to Bank 3. B1\'s instruction becomes history. One intermediary gone!',
+    note:'💡 Notice: B1 moves to "Previous Instructing Agent 1" and B3 disappears from Intermediary (it\'s now the Instructed Agent).',
+    fields:[
+      { lbl:'Ultimate Debtor',              ans:null,    pre:'👤 Ultimate Debtor',   hint:'Constant throughout' },
+      { lbl:'Initiating Party',             ans:null,    pre:'🏢 Initiating Party',  hint:'Constant throughout' },
+      { lbl:'Debtor',                       ans:null,    pre:'🏭 Debtor',            hint:'Constant throughout' },
+      { lbl:'Debtor Agent',                 ans:'B1',    hint:'Constant — always Bank 1' },
+      { lbl:'Previous Instructing Agent 1', ans:'B1',    hint:'Bank 1 just instructed Bank 2 — it\'s now in the history trail!' },
+      { lbl:'Previous Instructing Agent 2', ans:'EMPTY', hint:'Only ONE previous hop has occurred' },
+      { lbl:'Previous Instructing Agent 3', ans:'EMPTY', hint:'Only ONE previous hop has occurred' },
+      { lbl:'Instructing Agent',            ans:'B2',    hint:'Bank 2 is now the sender' },
+      { lbl:'Instructed Agent',             ans:'B3',    hint:'Bank 3 is the next receiver' },
+      { lbl:'Intermediary Agent 1',         ans:'B4',    hint:'B3 is now the Instructed Agent, so B4 moves up to Intermediary Agent 1' },
+      { lbl:'Intermediary Agent 2',         ans:'EMPTY', hint:'B4 moved up — no second intermediary remains' },
+      { lbl:'Creditor Agent',               ans:'B5',    hint:'Constant — always Bank 5' },
+      { lbl:'Creditor',                     ans:null,    pre:'🏭 Creditor',          hint:'Constant throughout' },
+      { lbl:'Ultimate Creditor',            ans:null,    pre:'👤 Ultimate Creditor', hint:'Constant throughout' },
+    ]
+  },
+  {
+    id:3, from:3, to:4,
+    desc:'3rd serial hop — Bank 3 forwards to Bank 4. Two banks in the trail, no more intermediaries ahead!',
+    note:'💡 Both Intermediary Agents are now empty — B4 is the Instructed Agent, and B5 is just the Creditor Agent.',
+    fields:[
+      { lbl:'Ultimate Debtor',              ans:null,    pre:'👤 Ultimate Debtor',   hint:'Constant throughout' },
+      { lbl:'Initiating Party',             ans:null,    pre:'🏢 Initiating Party',  hint:'Constant throughout' },
+      { lbl:'Debtor',                       ans:null,    pre:'🏭 Debtor',            hint:'Constant throughout' },
+      { lbl:'Debtor Agent',                 ans:'B1',    hint:'Constant — always Bank 1' },
+      { lbl:'Previous Instructing Agent 1', ans:'B1',    hint:'Bank 1 — first in the breadcrumb trail' },
+      { lbl:'Previous Instructing Agent 2', ans:'B2',    hint:'Bank 2 — second breadcrumb, added this hop' },
+      { lbl:'Previous Instructing Agent 3', ans:'EMPTY', hint:'Only TWO previous hops have occurred' },
+      { lbl:'Instructing Agent',            ans:'B3',    hint:'Bank 3 is the current sender' },
+      { lbl:'Instructed Agent',             ans:'B4',    hint:'Bank 4 is the receiver — one more to go!' },
+      { lbl:'Intermediary Agent 1',         ans:'EMPTY', hint:'B4 is now Instructed Agent — no intermediaries left ahead!' },
+      { lbl:'Intermediary Agent 2',         ans:'EMPTY', hint:'No more future banks listed' },
+      { lbl:'Creditor Agent',               ans:'B5',    hint:'Constant — always Bank 5' },
+      { lbl:'Creditor',                     ans:null,    pre:'🏭 Creditor',          hint:'Constant throughout' },
+      { lbl:'Ultimate Creditor',            ans:null,    pre:'👤 Ultimate Creditor', hint:'Constant throughout' },
+    ]
+  },
+  {
+    id:4, from:4, to:5,
+    desc:'🏁 Final hop! Bank 4 delivers to Bank 5. Full three-bank history trail — journey complete!',
+    note:'💡 All three Previous Instructing Agent slots are now filled. The trail is complete!',
+    fields:[
+      { lbl:'Ultimate Debtor',              ans:null,    pre:'👤 Ultimate Debtor',   hint:'Constant throughout' },
+      { lbl:'Initiating Party',             ans:null,    pre:'🏢 Initiating Party',  hint:'Constant throughout' },
+      { lbl:'Debtor',                       ans:null,    pre:'🏭 Debtor',            hint:'Constant throughout' },
+      { lbl:'Debtor Agent',                 ans:'B1',    hint:'Constant — always Bank 1' },
+      { lbl:'Previous Instructing Agent 1', ans:'B1',    hint:'Bank 1 — first breadcrumb' },
+      { lbl:'Previous Instructing Agent 2', ans:'B2',    hint:'Bank 2 — second breadcrumb' },
+      { lbl:'Previous Instructing Agent 3', ans:'B3',    hint:'Bank 3 — third breadcrumb. Full house of three!' },
+      { lbl:'Instructing Agent',            ans:'B4',    hint:'Bank 4 is the final sender' },
+      { lbl:'Instructed Agent',             ans:'B5',    hint:'Bank 5 is the final destination — journey complete!' },
+      { lbl:'Intermediary Agent 1',         ans:'EMPTY', hint:'No more future banks — we\'re at the end!' },
+      { lbl:'Intermediary Agent 2',         ans:'EMPTY', hint:'No more future banks' },
+      { lbl:'Creditor Agent',               ans:'B5',    hint:'Constant — always Bank 5' },
+      { lbl:'Creditor',                     ans:null,    pre:'🏭 Creditor',          hint:'Constant throughout' },
+      { lbl:'Ultimate Creditor',            ans:null,    pre:'👤 Ultimate Creditor', hint:'Constant throughout' },
+    ]
+  }
+];
+
+/* ═══════════════════════════ STATE ═══════════════════════════ */
+let S = { round:0, answers:{}, selected:null, checked:false, roundScores:[], totalCorrect:0, totalPossible:0 };
+
+function restart() {
+  S = { round:0, answers:{}, selected:null, checked:false, roundScores:[], totalCorrect:0, totalPossible:0 };
+  document.getElementById('scoreScreen').classList.remove('vis');
+  document.getElementById('quizArea').style.display = '';
+  document.getElementById('scoreStrip').style.display = '';
+  document.getElementById('progressStrip').style.display = '';
+  render();
+}
+
+/* ═══════════════════════════ ACTIONS ═══════════════════════════ */
+function selectChip(key) {
+  if (S.checked) return;
+  S.selected = (S.selected === key) ? null : key;
+  refreshChips(); refreshFields();
+}
+
+function clickField(idx) {
+  const f = ROUNDS[S.round].fields[idx];
+  if (f.pre || S.checked) return;
+  if (S.selected !== null) S.answers[idx] = S.selected;
+  else if (S.answers[idx] !== undefined) delete S.answers[idx];
+  refreshFields(); refreshButtons();
+}
+
+function clearField(idx) {
+  if (S.checked) return;
+  delete S.answers[idx];
+  refreshFields(); refreshButtons();
+}
+
+function checkAnswers() {
+  if (S.checked) return;
+  S.checked = true;
+  const rnd = ROUNDS[S.round];
+  let correct = 0, total = 0;
+  rnd.fields.forEach((f, i) => { if (!f.pre) { total++; if (S.answers[i] === f.ans) correct++; } });
+  S.roundScores.push({ correct, total, rndId: rnd.id });
+  S.totalCorrect += correct; S.totalPossible += total;
+  document.getElementById('scoreLive').textContent = S.totalCorrect;
+  document.getElementById('totalLive').textContent = S.totalPossible;
+  refreshFields(); refreshButtons(); showExplanation();
+}
+
+function nextRound() {
+  if (S.round >= ROUNDS.length - 1) { showScore(); return; }
+  S.round++; S.answers = {}; S.selected = null; S.checked = false;
+  render();
+}
+
+function resetRound() {
+  S.answers = {}; S.selected = null; S.checked = false;
+  refreshFields(); refreshChips(); refreshButtons();
+  const ep = document.getElementById('explPanel');
+  if (ep) { ep.classList.remove('vis'); ep.innerHTML = ''; }
+}
+
+/* ═══════════════════════════ RENDER ═══════════════════════════ */
+function render() {
+  renderProgress(); buildQuiz();
+  document.getElementById('scoreLive').textContent = S.totalCorrect;
+  document.getElementById('totalLive').textContent = S.totalPossible;
+}
+
+function renderProgress() {
+  const el = document.getElementById('progressStrip');
+  el.innerHTML = ROUNDS.map((r, i) => {
+    let cls = 'prog-dot';
+    if (i < S.round) cls += ' done';
+    else if (i === S.round) cls += ' active';
+    return `<div class="${cls}" title="Round ${i+1}: B${r.from}→B${r.to}"></div>`;
+  }).join('') + `<span class="prog-lbl">Round ${S.round+1} / ${ROUNDS.length}</span>`;
+}
+
+function buildQuiz() {
+  const rnd = ROUNDS[S.round];
+  document.getElementById('quizArea').innerHTML = `
+    ${buildFlow(rnd)}
+    <div class="palette">
+      <div class="pal-lbl">Drag chips onto fields — or click a chip then click a field</div>
+      <div class="chips" id="chipsContainer">${buildChipsHTML()}</div>
+    </div>
+    <div class="msg-card">
+      <div class="msg-head">
+        <div style="flex:1">
+          <div class="msg-route">${bankBadge(rnd.from)} <span style="color:var(--muted);font-size:13px">→</span> ${bankBadge(rnd.to)}</div>
+          <div class="msg-desc">${rnd.desc}</div>
+        </div>
+        <div class="msg-badge badge-serial">pacs.008 serial</div>
+      </div>
+      ${rnd.note ? `<div class="note-bar">${rnd.note}</div>` : ''}
+      <div class="sec-bar">Credit Transfer Transaction Information</div>
+      <div class="fields" id="fieldsContainer">${buildFieldsHTML(rnd)}</div>
+    </div>
+    <div class="btn-row" id="btnRow">${buildButtonsHTML(rnd)}</div>
+    <div class="expl" id="explPanel"></div>
+  `;
+  attachListeners();
+}
+
+function buildFlow(rnd) {
+  const banks = [1,2,3,4,5];
+  let h = '<div class="flow">';
+  banks.forEach((b, i) => {
+    const bk = BANKS[`B${b}`];
+    let style = `color:${bk.col};border-color:${bk.bd};background:${bk.bg};`;
+    const isHop = b === rnd.from || b === rnd.to;
+    const isDone = b < rnd.from;
+    if (isHop) style += `box-shadow:0 0 14px ${bk.col}99;transform:scale(1.12);`;
+    if (isDone) style += `opacity:0.55;`;
+    h += `<div class="flow-bank"><div class="flow-icon" style="${style}">B${b}</div><div class="flow-name">Bank ${b}</div></div>`;
+    if (i < 4) {
+      const active = b === rnd.from;
+      const done   = b < rnd.from;
+      let lc = 'flow-line' + (active ? ' hop-active' : done ? ' hop-done' : '');
+      h += `<div class="flow-conn"><div class="${lc}"></div>${active ? `<div class="flow-conn-lbl">pacs.008</div>` : ''}</div>`;
+    }
+  });
+  return h + '</div>';
+}
+
+function bankBadge(n) {
+  const bk = BANKS[`B${n}`];
+  return `<span style="color:${bk.col};font-family:'Space Mono',monospace;font-size:17px;font-weight:700">Bank ${n}</span>`;
+}
+
+function buildFieldsHTML(rnd) {
+  return rnd.fields.map((f, i) => {
+    if (f.pre) return `<div class="frow pre"><div class="fname">${f.lbl}</div><div class="fbox pre-box">${f.pre}</div></div>`;
+    return `<div class="frow"><div class="fname">${f.lbl}</div>
+      <div class="fbox" id="f${i}" data-idx="${i}">
+        <span id="fv${i}">—</span>
+        <span class="hint-i" title="${f.hint}">ⓘ</span>
+        <button class="fbox-clear" id="fc${i}" onclick="event.stopPropagation();clearField(${i})" title="Clear">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildChipsHTML() {
+  return Object.entries(BANKS).map(([k, bk]) => {
+    const chipCls = bk.cls.split(' ')[1];
+    const selCls = S.selected === k ? ' sel' : '';
+    return `<div class="chip ${chipCls}${selCls}" data-key="${k}" draggable="true">${bk.label}</div>`;
+  }).join('');
+}
+
+function buildButtonsHTML(rnd) {
+  const quizzable = rnd.fields.filter(f => !f.pre).length;
+  const filled    = Object.keys(S.answers).length;
+  const isLast    = S.round >= ROUNDS.length - 1;
+  return `
+    <button class="btn btn-rst" onclick="resetRound()">↺ Clear ALL</button>
+    <button class="btn btn-chk" onclick="checkAnswers()" ${S.checked ? 'disabled' : ''}>
+      ${S.checked ? '✓ Checked' : `Check (${filled}/${quizzable} filled)`}
+    </button>
+    <button class="btn btn-nxt" onclick="nextRound()" ${!S.checked ? 'disabled' : ''}>
+      ${isLast ? '🏁 Final Score' : 'Next Round →'}
+    </button>`;
+}
+
+/* ── Partial re-renders ── */
+function refreshFields() {
+  const rnd = ROUNDS[S.round];
+  rnd.fields.forEach((f, i) => {
+    if (f.pre) return;
+    const box = document.getElementById(`f${i}`);
+    const val = document.getElementById(`fv${i}`);
+    const clrBtn = document.getElementById(`fc${i}`);
+    if (!box || !val) return;
+    const ans = S.answers[i];
+    const bk  = ans ? BANKS[ans] : null;
+    box.className = 'fbox';
+    if (S.checked) {
+      const correct = ans === f.ans;
+      box.classList.add(correct ? 'ok' : 'err');
+      val.textContent = correct && bk ? bk.label + ' ✓' : ((ans && bk) ? bk.label : '(blank)') + ' ✗';
+      box.style.cursor = 'default';
+      if (clrBtn) clrBtn.style.display = 'none';
+    } else {
+      if (ans && bk) { box.classList.add(bk.cls.split(' ')[0]); box.classList.add('has-val'); val.textContent = bk.label; }
+      else { val.textContent = '—'; if (S.selected) box.classList.add('ready'); }
+    }
+  });
+}
+
+function refreshChips() {
+  document.querySelectorAll('#chipsContainer .chip').forEach(c => {
+    const k = c.dataset.key; const bk = BANKS[k];
+    c.className = `chip ${bk.cls.split(' ')[1]}${S.selected === k ? ' sel' : ''}`;
+  });
+}
+
+function refreshButtons() {
+  const btnRow = document.getElementById('btnRow');
+  if (btnRow) btnRow.innerHTML = buildButtonsHTML(ROUNDS[S.round]);
+}
+
+function showExplanation() {
+  const panel = document.getElementById('explPanel');
+  if (!panel) return;
+  const rnd = ROUNDS[S.round];
+  const items = rnd.fields.map((f, i) => {
+    if (f.pre) return '';
+    const given = S.answers[i];
+    const correct = given === f.ans;
+    const correctLabel = f.ans ? BANKS[f.ans].label : 'None / N/A';
+    const correctCol   = f.ans ? BANKS[f.ans].col : '#8494b0';
+    return `<div class="expl-item">
+      <span class="expl-status">${correct ? '✅' : '❌'}</span>
+      <div>
+        <div class="expl-fname">${f.lbl}</div>
+        <div class="expl-body">
+          ${correct
+            ? `<strong style="color:${correctCol}">${correctLabel}</strong>`
+            : `<strong style="color:#e0394a">${given ? BANKS[given].label : '(not filled)'}</strong>
+               <span style="color:var(--muted)"> → correct: </span>
+               <strong style="color:#0e9e6e">${correctLabel}</strong>`}
+          <small>${f.hint}</small>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  panel.innerHTML = `<div class="expl-ttl">📋 Explanations for Round ${S.round + 1}</div>${items}`;
+  panel.classList.add('vis');
+  setTimeout(() => panel.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+}
+
+/* ── Drag & Drop ── */
+let _dragKey = null;
+
+function attachListeners() {
+  document.querySelectorAll('.fbox[data-idx]').forEach(el => el.addEventListener('click', () => clickField(+el.dataset.idx)));
+  document.querySelectorAll('#chipsContainer .chip').forEach(el => el.addEventListener('click', () => selectChip(el.dataset.key)));
+
+  document.querySelectorAll('#chipsContainer .chip[draggable]').forEach(chip => {
+    chip.addEventListener('dragstart', e => {
+      if (S.checked) { e.preventDefault(); return; }
+      _dragKey = chip.dataset.key;
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', _dragKey);
+      const ghost = document.getElementById('dragGhost');
+      ghost.textContent = chip.textContent;
+      ghost.className = chip.className.replace(' sel','') + ' chip';
+      ghost.style.display = 'block'; ghost.style.left = '-200px'; ghost.style.top = '-200px';
+      try { e.dataTransfer.setDragImage(ghost, ghost.offsetWidth/2, ghost.offsetHeight/2); } catch(e){}
+      setTimeout(() => chip.classList.add('dragging'), 0);
+    });
+    chip.addEventListener('dragend', () => { chip.classList.remove('dragging'); _dragKey = null; document.getElementById('dragGhost').style.display = 'none'; });
+  });
+
+  document.querySelectorAll('.fbox[data-idx]').forEach(box => {
+    box.addEventListener('dragover', e => { if (S.checked || !_dragKey) return; e.preventDefault(); box.classList.add('drag-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+    box.addEventListener('drop', e => {
+      e.preventDefault(); box.classList.remove('drag-over');
+      if (S.checked) return;
+      const key = _dragKey || e.dataTransfer.getData('text/plain');
+      if (!key || !BANKS[key]) return;
+      S.answers[+box.dataset.idx] = key; S.selected = null;
+      refreshFields(); refreshChips(); refreshButtons();
+    });
+  });
+
+  const ghost = document.getElementById('dragGhost');
+  let _touchKey = null, _lastTarget = null;
+  document.querySelectorAll('#chipsContainer .chip[draggable]').forEach(chip => {
+    chip.addEventListener('touchstart', e => {
+      if (S.checked) return;
+      _touchKey = chip.dataset.key;
+      ghost.textContent = chip.textContent; ghost.className = chip.className.replace(' sel','') + ' chip';
+      ghost.style.display = 'block'; chip.classList.add('dragging');
+      moveGhost(e.touches[0]);
+    }, { passive: true });
+    chip.addEventListener('touchmove', e => {
+      if (!_touchKey) return; e.preventDefault();
+      const touch = e.touches[0]; moveGhost(touch);
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      const target = el && el.closest('.fbox[data-idx]');
+      if (_lastTarget && _lastTarget !== target) _lastTarget.classList.remove('drag-over');
+      if (target && !S.checked) { target.classList.add('drag-over'); _lastTarget = target; } else _lastTarget = null;
+    }, { passive: false });
+    chip.addEventListener('touchend', () => {
+      chip.classList.remove('dragging'); ghost.style.display = 'none';
+      if (_lastTarget) {
+        _lastTarget.classList.remove('drag-over');
+        S.answers[+_lastTarget.dataset.idx] = _touchKey; S.selected = null;
+        refreshFields(); refreshChips(); refreshButtons();
+      }
+      _touchKey = null; _lastTarget = null;
+    });
+  });
+  function moveGhost(t) { ghost.style.left = t.clientX+'px'; ghost.style.top = t.clientY+'px'; }
+}
+
+/* ═══════════════════════════ SCORE ═══════════════════════════ */
+function showScore() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('scoreStrip').style.display = 'none';
+  document.getElementById('progressStrip').style.display = 'none';
+  const pct = Math.round((S.totalCorrect / S.totalPossible) * 100);
+  document.getElementById('scNum').textContent = `${S.totalCorrect}/${S.totalPossible}`;
+  let emoji='🎉', msg='Outstanding!', sub='Serial pacs.008 is no mystery to you!';
+  if (pct < 40) { emoji='📚'; msg='Keep Studying!'; sub='Review the hop-by-hop diagrams and try again!'; }
+  else if (pct < 65) { emoji='🤔'; msg='Getting There!'; sub='You\'re grasping the pattern — a few more rounds!'; }
+  else if (pct < 85) { emoji='💪'; msg='Well Done!'; sub='Solid understanding of serial message propagation!'; }
+  document.getElementById('scEmoji').textContent = emoji;
+  document.getElementById('scMsg').textContent = msg;
+  document.getElementById('scSub').textContent = sub;
+  document.getElementById('roundBadges').innerHTML = S.roundScores.map(rs => {
+    const r = ROUNDS.find(x => x.id === rs.rndId);
+    return `<div class="rbadge"><div class="rbadge-lbl">Round ${rs.rndId}</div><div class="rbadge-score">${rs.correct}/${rs.total}</div><div class="rbadge-lbl" style="margin-top:2px">B${r.from}→B${r.to}</div></div>`;
+  }).join('');
+  document.getElementById('scoreScreen').classList.add('vis');
+}
+
+render();
+</script>
+</body>
+</html>
